@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.home.HomeActivity">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/img_app_bg" />
+
+    <!--    layoutActionBar-->
+    <FrameLayout
+        android:id="@+id/layoutActionBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <include
+            android:id="@+id/actionBar"
+            layout="@layout/layout_actionbar" />
+    </FrameLayout>
+
+    <!--    imvAppName-->
+    <ImageView
+        android:id="@+id/imvAppName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:adjustViewBounds="true"
+        android:src="@drawable/img_app_name"
+        app:layout_constraintTop_toBottomOf="@id/layoutActionBar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="10dp"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/imvAppName">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!--            gl05-->
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/gl05"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.5" />
+
+            <!--            gl063-->
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/gl063"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.63" />
+
+            <!--            btnCreate-->
+            <ImageView
+                android:id="@+id/btnCreate"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="16dp"
+                android:adjustViewBounds="true"
+                android:src="@drawable/img_home_1"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <!--            tv1-->
+            <com.charactor.avatar.maker.chrismas.core.custom.text.StrokeTextView
+                android:id="@+id/tv1"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:fontFamily="@font/bangers_regular"
+                android:gravity="start|center_vertical"
+                android:paddingStart="16dp"
+                android:text="@string/character_maker"
+                android:textColor="@color/white"
+                android:textSize="30sp"
+                app:layout_constraintBottom_toBottomOf="@+id/btnCreate"
+                app:layout_constraintEnd_toEndOf="@+id/gl063"
+                app:layout_constraintStart_toStartOf="@+id/btnCreate"
+                app:layout_constraintTop_toTopOf="@+id/btnCreate"
+                app:strokeColor="@color/red_BA"
+                app:strokeJoinStyle="miter"
+                app:strokeMiter="5dp"
+                app:strokeWidth="1.3dp" />
+
+            <!--            btnQuickMaker-->
+            <ImageView
+                android:id="@+id/btnQuickMaker"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="20dp"
+                android:adjustViewBounds="true"
+                android:src="@drawable/img_home_2"
+                app:layout_constraintTop_toBottomOf="@+id/btnCreate" />
+
+            <!--            tv2-->
+            <com.charactor.avatar.maker.chrismas.core.custom.text.StrokeTextView
+                android:id="@+id/tv2"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:fontFamily="@font/bangers_regular"
+                android:gravity="start|center_vertical"
+                android:paddingStart="16dp"
+                android:text="@string/quick_maker"
+                android:textColor="@color/white"
+                android:textSize="30sp"
+                app:layout_constraintBottom_toBottomOf="@+id/btnQuickMaker"
+                app:layout_constraintEnd_toEndOf="@+id/btnQuickMaker"
+                app:layout_constraintStart_toEndOf="@id/gl05"
+                app:layout_constraintTop_toTopOf="@+id/btnQuickMaker"
+                app:strokeColor="@color/red_BA"
+                app:strokeJoinStyle="miter"
+                app:strokeMiter="5dp"
+                app:strokeWidth="1.3dp" />
+
+            <!--            btnMyAlbum-->
+            <ImageView
+                android:id="@+id/btnMyAlbum"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="20dp"
+                android:adjustViewBounds="true"
+                android:src="@drawable/img_home_3"
+                app:layout_constraintTop_toBottomOf="@+id/btnQuickMaker" />
+
+            <!--            tv3-->
+            <com.charactor.avatar.maker.chrismas.core.custom.text.StrokeTextView
+                android:id="@+id/tv3"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:fontFamily="@font/bangers_regular"
+                android:gravity="start|center_vertical"
+                android:paddingStart="16dp"
+                android:text="@string/my_character"
+                android:textColor="@color/white"
+                android:textSize="30sp"
+                app:layout_constraintBottom_toBottomOf="@+id/btnMyAlbum"
+                app:layout_constraintEnd_toStartOf="@+id/gl063"
+                app:layout_constraintStart_toStartOf="@+id/btnMyAlbum"
+                app:layout_constraintTop_toTopOf="@+id/btnMyAlbum"
+                app:strokeColor="@color/red_BA"
+                app:strokeJoinStyle="miter"
+                app:strokeMiter="5dp"
+                app:strokeWidth="1.3dp" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>
