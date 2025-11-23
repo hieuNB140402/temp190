@@ -79,4 +79,34 @@ object DataLocal {
         R.drawable.ic_speech_selected,
         R.drawable.ic_text_selected,
     )
+
+    fun getTextFontDefault(): ArrayList<SelectedModel> {
+        return arrayListOf(
+            SelectedModel(color = R.font.roboto_regular),
+            SelectedModel(color = R.font.aldrich),
+            SelectedModel(color = R.font.brush_script),
+            SelectedModel(color = R.font.nova_script),
+            SelectedModel(color = R.font.carattere),
+            SelectedModel(color = R.font.digital_numbers),
+            SelectedModel(color = R.font.dynalight),
+            SelectedModel(color = R.font.edwardian_script_itc),
+            SelectedModel(color = R.font.vni_ongdo)
+        )
+    }
+
+    fun getTextColorDefault(context: Context): ArrayList<SelectedModel> {
+        return arrayListOf(
+            SelectedModel(color = ContextCompat.getColor(context, R.color.color_9)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.black)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.white)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.color_19)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.color_2)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.color_3)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.color_4)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.color_5)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.color_6)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.color_7)),
+            SelectedModel(color = ContextCompat.getColor(context, R.color.color_8))
+        )
+    }
 }

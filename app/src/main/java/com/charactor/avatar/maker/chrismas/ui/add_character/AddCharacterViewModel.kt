@@ -1,20 +1,31 @@
 package com.charactor.avatar.maker.chrismas.ui.add_character
 
+import android.R.attr.bitmap
+import android.R.attr.type
 import android.content.Context
+import android.graphics.Bitmap
+import android.view.ViewGroup
+import androidx.core.graphics.drawable.toDrawable
 import androidx.lifecycle.ViewModel
 import com.charactor.avatar.maker.chrismas.core.helper.AssetHelper
 import com.charactor.avatar.maker.chrismas.core.helper.MediaHelper
 import com.charactor.avatar.maker.chrismas.core.utils.DataLocal
 import com.charactor.avatar.maker.chrismas.core.utils.key.AssetsKey
 import com.charactor.avatar.maker.chrismas.data.model.SelectedModel
+import com.charactor.avatar.maker.chrismas.data.model.draw.Draw
+import com.charactor.avatar.maker.chrismas.data.model.draw.DrawableDraw
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.text.SimpleDateFormat
+import java.util.Date
 
 class AddCharacterViewModel : ViewModel() {
-    var stickerList: ArrayList<SelectedModel> = arrayListOf()
     var backgroundImageList: ArrayList<SelectedModel> = arrayListOf()
     var backgroundColorList: ArrayList<SelectedModel> = arrayListOf()
+    var stickerList: ArrayList<SelectedModel> = arrayListOf()
     var speechList: ArrayList<SelectedModel> = arrayListOf()
+    var textFontList: ArrayList<SelectedModel> = arrayListOf()
+    var textColorList: ArrayList<SelectedModel> = arrayListOf()
 
     private val _typeNavigation = MutableStateFlow<Int>(-1)
     val typeNavigation = _typeNavigation.asStateFlow()
@@ -22,10 +33,18 @@ class AddCharacterViewModel : ViewModel() {
     private val _typeBackground = MutableStateFlow<Int>(-1)
     val typeBackground = _typeBackground.asStateFlow()
 
-    fun updateStickerList(list: ArrayList<String>) {
-        stickerList.clear()
-        stickerList.addAll(list.map { SelectedModel(path = it) })
-    }
+    private val _isFocusEditText = MutableStateFlow<Boolean>(false)
+    val isFocusEditText = _isFocusEditText.asStateFlow()
+
+    var currentDraw: Draw? = null
+
+    var drawViewList: ArrayList<Draw> = arrayListOf()
+
+    lateinit var layoutParams: ViewGroup.MarginLayoutParams
+
+    var originalMarginBottom: Int = 0
+
+    var pathDefault = ""
 
     fun setTypeNavigation(type: Int) {
         _typeNavigation.value = type
@@ -33,6 +52,10 @@ class AddCharacterViewModel : ViewModel() {
 
     fun setTypeBackground(type: Int) {
         _typeBackground.value = type
+    }
+
+    fun setIsFocusEditText(status: Boolean) {
+        _isFocusEditText.value = status
     }
 
     suspend fun loadDataDefault(context: Context) {
@@ -43,9 +66,23 @@ class AddCharacterViewModel : ViewModel() {
         backgroundColorList.clear()
         backgroundColorList.addAll(DataLocal.getBackgroundColorDefault(context))
 
+
+        stickerList.clear()
+        stickerList.addAll(
+            AssetHelper.getSubfoldersAsset(context, AssetsKey.STICKER_ASSET).map { SelectedModel(path = it) })
+
+
         speechList.clear()
         speechList.addAll(
             AssetHelper.getSubfoldersAsset(context, AssetsKey.SPEECH_ASSET).map { SelectedModel(path = it) })
+
+        textFontList.clear()
+        textFontList.addAll(DataLocal.getTextFontDefault())
+        textFontList.first().isSelected = true
+
+        textColorList.clear()
+        textColorList.addAll(DataLocal.getTextColorDefault(context))
+        textColorList[1].isSelected = true
     }
 
     suspend fun updateBackgroundImageSelected(position: Int) {
@@ -60,5 +97,46 @@ class AddCharacterViewModel : ViewModel() {
         backgroundColorList.forEachIndexed { index, model ->
             model.isSelected = index == position
         }
+    }
+
+    fun updateTextFontSelected(position: Int) {
+        textFontList = textFontList.map { it.copy(isSelected = false) }.toCollection(ArrayList())
+        textFontList.forEachIndexed { index, model ->
+            model.isSelected = index == position
+        }
+    }
+
+    fun updateTextColorSelected(position: Int) {
+        textColorList = textColorList.map { it.copy(isSelected = false) }.toCollection(ArrayList())
+        textColorList.forEachIndexed { index, model ->
+            model.isSelected = index == position
+        }
+    }
+
+    fun updateCurrentCurrentDraw(draw: Draw) {
+        currentDraw = draw
+    }
+
+    fun addDrawView(draw: Draw) {
+        drawViewList.add(draw)
+    }
+
+    fun deleteDrawView(draw: Draw) {
+        drawViewList.removeIf { it == draw }
+    }
+
+    fun updatePathDefault(path: String){
+        pathDefault = path
+    }
+    fun loadDrawableEmoji(context: Context, bitmap: Bitmap, isCharacter: Boolean = false): DrawableDraw {
+        val drawable = bitmap.toDrawable(context.resources)
+        val drawableEmoji = DrawableDraw(drawable, "${SimpleDateFormat("dd_MM_yyyy_hh_mm_ss").format(Date())}.png")
+        drawableEmoji.isCharacter = isCharacter
+        return drawableEmoji
+    }
+
+    fun resetDraw() {
+        drawViewList.clear()
+
     }
 }

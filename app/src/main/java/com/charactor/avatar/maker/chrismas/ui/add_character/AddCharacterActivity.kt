@@ -1,45 +1,70 @@
 package com.charactor.avatar.maker.chrismas.ui.add_character
 
+import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
-import android.os.Build
-import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
-import androidx.activity.enableEdgeToEdge
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.collection.buildIntObjectMap
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.bumptech.glide.Glide
 import com.charactor.avatar.maker.chrismas.R
 import com.charactor.avatar.maker.chrismas.core.base.BaseActivity
 import com.charactor.avatar.maker.chrismas.core.extensions.checkPermissions
 import com.charactor.avatar.maker.chrismas.core.extensions.goToSettings
 import com.charactor.avatar.maker.chrismas.core.extensions.gone
+import com.charactor.avatar.maker.chrismas.core.extensions.hideNavigation
+import com.charactor.avatar.maker.chrismas.core.extensions.hideSoftKeyboard
 import com.charactor.avatar.maker.chrismas.core.extensions.loadImage
 import com.charactor.avatar.maker.chrismas.core.extensions.openImagePicker
 import com.charactor.avatar.maker.chrismas.core.extensions.requestPermission
+import com.charactor.avatar.maker.chrismas.core.extensions.setFont
 import com.charactor.avatar.maker.chrismas.core.extensions.setImageActionBar
 import com.charactor.avatar.maker.chrismas.core.extensions.tap
 import com.charactor.avatar.maker.chrismas.core.extensions.visible
+import com.charactor.avatar.maker.chrismas.core.helper.BitmapHelper
 import com.charactor.avatar.maker.chrismas.core.helper.MediaHelper
+import com.charactor.avatar.maker.chrismas.core.helper.UnitHelper
 import com.charactor.avatar.maker.chrismas.core.utils.DataLocal
+import com.charactor.avatar.maker.chrismas.core.utils.key.IntentKey
 import com.charactor.avatar.maker.chrismas.core.utils.key.RequestKey
 import com.charactor.avatar.maker.chrismas.core.utils.key.ValueKey
+import com.charactor.avatar.maker.chrismas.data.model.draw.Draw
+import com.charactor.avatar.maker.chrismas.data.model.draw.DrawableDraw
 import com.charactor.avatar.maker.chrismas.databinding.ActivityAddCharacterBinding
+import com.charactor.avatar.maker.chrismas.dialog.ChooseColorDialog
+import com.charactor.avatar.maker.chrismas.dialog.DialogSpeech
+import com.charactor.avatar.maker.chrismas.dialog.YesNoDialog
+import com.charactor.avatar.maker.chrismas.listener.listenerdraw.OnDrawListener
 import com.charactor.avatar.maker.chrismas.ui.add_character.adapter.BackgroundColorAdapter
 import com.charactor.avatar.maker.chrismas.ui.add_character.adapter.BackgroundImageAdapter
 import com.charactor.avatar.maker.chrismas.ui.add_character.adapter.StickerAdapter
+import com.charactor.avatar.maker.chrismas.ui.add_character.adapter.TextColorAdapter
+import com.charactor.avatar.maker.chrismas.ui.add_character.adapter.TextFontAdapter
 import com.charactor.avatar.maker.chrismas.ui.permission.PermissionViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
 import kotlin.getValue
+import kotlin.toString
+import androidx.core.graphics.drawable.toDrawable
 
 class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
     private val viewModel: AddCharacterViewModel by viewModels()
@@ -48,6 +73,8 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
     private val backgroundColorAdapter by lazy { BackgroundColorAdapter() }
     private val stickerAdapter by lazy { StickerAdapter() }
     private val speechAdapter by lazy { StickerAdapter() }
+    private val textFontAdapter by lazy { TextFontAdapter(this) }
+    private val textColorAdapter by lazy { TextColorAdapter() }
 
     private val buttonNavigationList by lazy {
         arrayListOf(
@@ -67,13 +94,18 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
         )
     }
 
+//    private lateinit var keyboardListener: KeyboardListener
+
     override fun setViewBinding(): ActivityAddCharacterBinding {
         return ActivityAddCharacterBinding.inflate(LayoutInflater.from(this))
     }
 
     override fun initView() {
+        viewModel.layoutParams = binding.flFunction.layoutParams as ViewGroup.MarginLayoutParams
         initRcv()
+        initDrawView()
         initData()
+
     }
 
     override fun dataObservable() {
@@ -97,6 +129,21 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
                             }
                         }
                     }
+
+                    launch {
+//                        isFocusEditText
+                        viewModel.isFocusEditText.collect { status ->
+                            if (status) {
+                                viewModel.layoutParams.topMargin = UnitHelper.dpToPx(this@AddCharacterActivity, -170)
+                                flFunction.layoutParams = viewModel.layoutParams
+                            } else {
+                                viewModel.layoutParams.topMargin = viewModel.originalMarginBottom
+                                flFunction.layoutParams = viewModel.layoutParams
+                                hideSoftKeyboard()
+                                edtText.clearFocus()
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -104,6 +151,10 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
 
     override fun viewListener() {
         binding.apply {
+            actionBar.apply {
+                btnActionBarLeft.tap { confirmExit() }
+                btnActionBarCenter.tap { confirmReset() }
+            }
             btnBackgroundImage.tap { viewModel.setTypeBackground(ValueKey.IMAGE_BACKGROUND) }
             btnBackgroundColor.tap { viewModel.setTypeBackground(ValueKey.COLOR_BACKGROUND) }
             btnBackground.tap { viewModel.setTypeNavigation(ValueKey.BACKGROUND_NAVIGATION) }
@@ -111,16 +162,54 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
             btnSpeech.tap { viewModel.setTypeNavigation(ValueKey.SPEECH_NAVIGATION) }
             btnText.tap { viewModel.setTypeNavigation(ValueKey.TEXT_NAVIGATION) }
 
+            edtText.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+
+                override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                    binding.tvGetText.text = p0.toString()
+                }
+
+                override fun afterTextChanged(p0: Editable?) {}
+            })
+            edtText.setOnEditorActionListener { textView, i, keyEvent ->
+                if (i == EditorInfo.IME_ACTION_DONE) {
+                    viewModel.setIsFocusEditText(false)
+                    true
+                } else {
+                    false
+                }
+            }
+            edtText.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+                if (hasFocus) {
+                    viewModel.setIsFocusEditText(true)
+                } else {
+                    viewModel.setIsFocusEditText(false)
+                }
+            }
+            btnDoneText.tap { handleDoneText() }
+
+            main.tap { viewModel.setIsFocusEditText(false) }
+
             backgroundImageAdapter.apply {
                 onAddImageClick = { checkStoragePermission() }
                 onBackgroundImageClick = { path, position -> handleSetBackgroundImage(path, position) }
             }
 
             backgroundColorAdapter.apply {
-//                onChooseColorClick = { handleChooseColor() }
+                onChooseColorClick = { handleChooseColor() }
                 onBackgroundColorClick = { color, position -> handleSetBackgroundColor(color, position) }
             }
 
+            stickerAdapter.onItemClick = { path -> addDrawable(path) }
+
+            speechAdapter.onItemClick = { path -> handleSpeech(path) }
+
+            textFontAdapter.onTextFontClick = { font, position -> handleFontClick(font, position) }
+
+            textColorAdapter.apply {
+                onChooseColorClick = { handleChooseColor(true) }
+                onTextColorClick = { color, position -> handleTextColorClick(color, position) }
+            }
         }
     }
 
@@ -153,6 +242,16 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
                 adapter = speechAdapter
                 itemAnimator = null
             }
+
+            rcvFont.apply {
+                adapter = textFontAdapter
+                itemAnimator = null
+            }
+
+            rcvTextColor.apply {
+                adapter = textColorAdapter
+                itemAnimator = null
+            }
         }
     }
 
@@ -160,15 +259,89 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
         lifecycleScope.launch(Dispatchers.IO) {
             showLoading()
             viewModel.loadDataDefault(this@AddCharacterActivity)
+            viewModel.updatePathDefault(intent.getStringExtra(IntentKey.INTENT_KEY) ?: "")
+            addDrawable(viewModel.pathDefault, true)
+
             withContext(Dispatchers.Main) {
-                dismissLoading()
+                binding.drawView.hideSelect()
                 viewModel.setTypeNavigation(ValueKey.BACKGROUND_NAVIGATION)
                 viewModel.setTypeBackground(ValueKey.IMAGE_BACKGROUND)
                 backgroundImageAdapter.submitList(viewModel.backgroundImageList)
                 backgroundColorAdapter.submitList(viewModel.backgroundColorList)
                 stickerAdapter.submitList(viewModel.stickerList)
                 speechAdapter.submitList(viewModel.speechList)
+                textFontAdapter.submitList(viewModel.textFontList)
+                textColorAdapter.submitList(viewModel.textColorList)
+                dismissLoading()
             }
+        }
+    }
+
+    private fun addDrawable(path: String, isCharacter: Boolean = false, bitmapText: Bitmap? = null) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val bitmapDefault = if (bitmapText == null) Glide.with(this@AddCharacterActivity).load(path).submit().get()
+                .toBitmap() else bitmapText
+            val drawableEmoji = viewModel.loadDrawableEmoji(this@AddCharacterActivity, bitmapDefault, isCharacter)
+
+            withContext(Dispatchers.Main) {
+                drawableEmoji.let { binding.drawView.addDraw(it) }
+            }
+        }
+    }
+
+    private fun initDrawView() {
+        binding.drawView.apply {
+            setConstrained(true)
+            setLocked(false)
+            setOnDrawListener(object : OnDrawListener {
+                override fun onAddedDraw(draw: Draw) {
+                    viewModel.updateCurrentCurrentDraw(draw)
+                    viewModel.addDrawView(draw)
+                    viewModel.setIsFocusEditText(false)
+                }
+
+                override fun onClickedDraw(draw: Draw) {
+                    viewModel.setIsFocusEditText(false)
+                }
+
+                override fun onDeletedDraw(draw: Draw) {
+                    viewModel.deleteDrawView(draw)
+                    viewModel.setIsFocusEditText(false)
+                }
+
+                override fun onDragFinishedDraw(draw: Draw) {
+                    viewModel.setIsFocusEditText(false)
+                }
+
+                override fun onTouchedDownDraw(draw: Draw) {
+                    viewModel.updateCurrentCurrentDraw(draw)
+                    viewModel.setIsFocusEditText(false)
+                }
+
+                override fun onZoomFinishedDraw(draw: Draw) {}
+
+                override fun onFlippedDraw(draw: Draw) {
+                    viewModel.setIsFocusEditText(false)
+                }
+
+                override fun onDoubleTappedDraw(draw: Draw) {}
+
+                override fun onHideOptionIconDraw() {}
+
+                override fun onUndoDeleteDraw(draw: List<Draw?>) {}
+
+                override fun onUndoUpdateDraw(draw: List<Draw?>) {}
+
+                override fun onUndoDeleteAll() {}
+
+                override fun onRedoAll() {}
+
+                override fun onReplaceDraw(draw: Draw) {}
+
+                override fun onEditText(draw: DrawableDraw) {}
+
+                override fun onReplace(draw: Draw) {}
+            })
         }
     }
 
@@ -222,6 +395,59 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
         }
     }
 
+    private fun confirmExit() {
+        viewModel.setIsFocusEditText(false)
+        val dialog = YesNoDialog(this, R.string.exit, R.string.haven_t_saved_it_yet_do_you_want_to_exit)
+        dialog.show()
+
+        fun dismissDialog() {
+            dialog.dismiss()
+            hideNavigation()
+        }
+        dialog.onNoClick = {
+            dismissDialog()
+        }
+        dialog.onYesClick = {
+            dismissDialog()
+            finish()
+        }
+    }
+
+    private fun confirmReset() {
+        viewModel.setIsFocusEditText(false)
+        val dialog = YesNoDialog(this, R.string.reset, R.string.change_your_whole_design_are_you_sure)
+        dialog.show()
+
+        fun dismissDialog() {
+            dialog.dismiss()
+            hideNavigation()
+        }
+
+        dialog.onNoClick = {
+            dismissDialog()
+        }
+
+        dialog.onYesClick = {
+            dismissDialog()
+            lifecycleScope.launch {
+                showLoading()
+                withContext(Dispatchers.IO){
+                    viewModel.loadDataDefault(this@AddCharacterActivity)
+                    viewModel.resetDraw()
+                }
+                binding.drawView.removeAllDraw()
+                addDrawable(viewModel.pathDefault, true)
+                backgroundImageAdapter.submitList(viewModel.backgroundImageList)
+                backgroundColorAdapter.submitList(viewModel.backgroundColorList)
+                stickerAdapter.submitList(viewModel.stickerList)
+                speechAdapter.submitList(viewModel.speechList)
+                textFontAdapter.submitList(viewModel.textFontList)
+                textColorAdapter.submitList(viewModel.textColorList)
+                dismissLoading()
+            }
+        }
+    }
+
     private fun handleSetBackgroundImage(path: String, position: Int) {
         binding.imvBackground.setBackgroundColor(getColor(R.color.transparent))
         loadImage(this, path, binding.imvBackground)
@@ -244,7 +470,41 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
         }
     }
 
-    private fun handleSetBackgroundColor(color: Int, position: Int){
+    private fun handleChooseColor(isTextColor: Boolean = false) {
+        val dialog = ChooseColorDialog(this)
+
+        dialog.show()
+
+        fun dismissDialog() {
+            dialog.dismiss()
+            hideNavigation()
+        }
+
+        dialog.onCloseEvent = {
+            dismissDialog()
+        }
+
+        dialog.onDoneEvent = { color ->
+            dismissDialog()
+            if (!isTextColor) {
+                handleSetBackgroundColor(color, 0)
+            } else {
+                handleTextColorClick(color, 0)
+            }
+        }
+    }
+
+    private fun handleSpeech(path: String) {
+        val dialog = DialogSpeech(this, path)
+        dialog.show()
+        dialog.onDoneClick = { bitmap ->
+            dialog.dismiss()
+            hideNavigation()
+            addDrawable("", false, bitmap)
+        }
+    }
+
+    private fun handleSetBackgroundColor(color: Int, position: Int) {
         binding.apply {
             imvBackground.setImageBitmap(null)
             imvBackground.setBackgroundColor(color)
@@ -253,6 +513,57 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
                 withContext(Dispatchers.Main) {
                     backgroundColorAdapter.submitItem(position, viewModel.backgroundColorList)
                 }
+            }
+        }
+    }
+
+    private fun handleFontClick(font: Int, position: Int) {
+        binding.apply {
+            edtText.setFont(font)
+            tvGetText.setFont(font)
+            viewModel.updateTextFontSelected(position)
+            textFontAdapter.submitItem(position, viewModel.textFontList)
+        }
+    }
+
+    private fun handleTextColorClick(color: Int, position: Int) {
+        binding.apply {
+            edtText.setTextColor(color)
+            tvGetText.setTextColor(color)
+            viewModel.updateTextColorSelected(position)
+            textColorAdapter.submitItem(position, viewModel.textColorList)
+        }
+    }
+
+    @SuppressLint("SimpleDateFormat")
+    private fun handleDoneText(){
+        viewModel.setIsFocusEditText(false)
+        binding.apply {
+            if (edtText.text.toString().trim() == "") {
+                showToast(getString(R.string.null_edt))
+            } else {
+                tvGetText.text = edtText.text.toString().trim()
+                val bitmap = BitmapHelper.getBitmapFromEditText(tvGetText)
+                val drawableEmoji = viewModel.loadDrawableEmoji(this@AddCharacterActivity, bitmap)
+                binding.drawView.addDraw(drawableEmoji)
+
+                // Reset
+                val font = viewModel.textFontList.first().color
+                val color = viewModel.textColorList[1].color
+
+                edtText.text = null
+                edtText.setFont(color)
+                edtText.setTextColor(font)
+
+                viewModel.updateTextFontSelected(0)
+                viewModel.updateTextColorSelected(1)
+
+                textFontAdapter.submitItem(0, viewModel.textFontList)
+                textColorAdapter.submitItem(0, viewModel.textColorList)
+
+                tvGetText.text = ""
+                tvGetText.setFont(color)
+                tvGetText.setTextColor(font)
             }
         }
     }
@@ -277,4 +588,5 @@ class AddCharacterActivity : BaseActivity<ActivityAddCharacterBinding>() {
             handleSetBackgroundImage(selectedImageUri.toString(), 0)
         }
     }
+
 }

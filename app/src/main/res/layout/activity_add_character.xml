@@ -7,6 +7,35 @@
     android:layout_height="match_parent"
     tools:context=".ui.add_character.AddCharacterActivity">
 
+    <!--    flGetText-->
+    <FrameLayout
+        android:id="@+id/flGetText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="48dp"
+        android:paddingHorizontal="5dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="5dp"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!--        tvGetText-->
+        <TextView
+            android:id="@+id/tvGetText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@color/transparent"
+            android:clickable="false"
+            android:focusable="false"
+            android:gravity="center"
+            android:maxLength="30"
+            android:text=""
+            android:textSize="40sp" />
+    </FrameLayout>
+
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -50,7 +79,9 @@
             android:layout_height="match_parent" />
     </FrameLayout>
 
+    <!--    flFunction-->
     <FrameLayout
+        android:id="@+id/flFunction"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:background="#FFBFBF"
@@ -64,7 +95,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            >
+            android:visibility="gone">
 
             <TextView
                 android:layout_width="match_parent"
@@ -203,25 +234,44 @@
         <!--        scvText-->
         <ScrollView
             android:id="@+id/scvText"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:scrollbars="none"
-            android:visibility="gone">
+            android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <TextView
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="@font/roboto_bold"
-                    android:gravity="center"
-                    android:text="@string/text"
-                    android:textColor="@color/red_BA"
-                    android:textSize="18sp" />
+                    android:layout_marginTop="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="@font/roboto_bold"
+                        android:gravity="center"
+                        android:text="@string/text"
+                        android:textColor="@color/red_BA"
+                        android:textSize="18sp" />
+
+                    <!--                    btnDoneText-->
+                    <ImageView
+                        android:id="@+id/btnDoneText"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="16dp"
+                        android:src="@drawable/ic_done"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="@color/red_BA" />
+                </FrameLayout>
+
 
                 <TextView
                     android:layout_width="wrap_content"

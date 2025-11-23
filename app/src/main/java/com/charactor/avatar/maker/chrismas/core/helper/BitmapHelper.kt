@@ -72,4 +72,18 @@ object BitmapHelper {
             throw error
         }
     }
+
+    fun getBitmapFromEditText(view: View): Bitmap {
+        val backgroundDrawable = view.background
+
+        val bitmap = createBitmap(view.width, view.height)
+        val canvas = Canvas(bitmap)
+        view.draw(canvas)
+
+        if (backgroundDrawable != null) {
+            backgroundDrawable.setBounds(0, 0, canvas.width, canvas.height)
+            backgroundDrawable.draw(canvas)
+        }
+        return bitmap
+    }
 }

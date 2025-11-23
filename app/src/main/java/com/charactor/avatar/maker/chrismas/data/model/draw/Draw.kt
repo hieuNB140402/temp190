@@ -16,6 +16,7 @@ import kotlin.math.sqrt
 
 abstract class Draw {
     var isText: Boolean = false
+    var isCharacter: Boolean = false
     var textContent: String? = null
     var textFont: Int? = null
     var textColor: Int? = null

@@ -550,8 +550,10 @@ open class DrawView(context: Context, attrs: AttributeSet?, defStyleAttr: Int) :
 
         if (draw.isText) {
             draw.getMatrix().postScale(scaleFactor / 2f, scaleFactor / 2f, width / 2f, height / 2f)
+        } else if (draw.isCharacter) {
+            draw.getMatrix().postScale(scaleFactor / 1.2f, scaleFactor / 1.2f, width / 2f, height / 2f)
         } else {
-            draw.getMatrix().postScale(scaleFactor / 3f, scaleFactor / 3f, width / 3f, height / 3f)
+            draw.getMatrix().postScale(scaleFactor / 3f, scaleFactor / 3f, width / 2f, height / 2f)
         }
 
 
@@ -679,10 +681,13 @@ open class DrawView(context: Context, attrs: AttributeSet?, defStyleAttr: Int) :
                         if (handlingDraw!!.isText) {
                             icon.draw(canvas, borderPaint)
                         }
+                    } else if (icon.positionDefault == DrawKey.RIGHT_TOP) {
+                        if (!handlingDraw!!.isCharacter) {
+                            icon.draw(canvas, borderPaint)
+                        }
                     } else {
                         icon.draw(canvas, borderPaint)
                     }
-//                    icon.draw(canvas, borderPaint)
                 }
             }
         }

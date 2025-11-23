@@ -26,6 +26,7 @@ import com.charactor.avatar.maker.chrismas.ui.home.DataViewModel
 import com.charactor.avatar.maker.chrismas.core.extensions.tap
 import com.charactor.avatar.maker.chrismas.core.helper.MediaHelper
 import com.charactor.avatar.maker.chrismas.data.model.custom.SuggestionModel
+import com.charactor.avatar.maker.chrismas.ui.add_character.AddCharacterActivity
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.jvm.java
 
 class CustomizeCharacterActivity : BaseActivity<ActivityCustomizeBinding>() {
     private val viewModel: CustomizeCharacterViewModel by viewModels()
@@ -56,9 +58,6 @@ class CustomizeCharacterActivity : BaseActivity<ActivityCustomizeBinding>() {
 
     override fun initView() {
         initRcv()
-        binding.rcvNavigation.post {
-
-        }
         lifecycleScope.launch { showLoading() }
         dataViewModel.ensureData(this)
     }
@@ -408,7 +407,7 @@ class CustomizeCharacterActivity : BaseActivity<ActivityCustomizeBinding>() {
                                     viewModel.addCharacterToEditList(this@CustomizeCharacterActivity, result.path)
                                     dismissLoading()
                                     withContext(Dispatchers.Main){
-//                                        startIntentRightToLeft(BackgroundCustomizeActivity::class.java, result.path)
+                                        startIntentRightToLeft(AddCharacterActivity::class.java, result.path)
                                     }
                                 }
                             }
